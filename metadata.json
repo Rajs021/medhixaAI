@@ -1,0 +1,6 @@
+{
+  "name": "MEDHIXA",
+  "description": "AI-powered personalized concept learning platform — Don't just learn. Understand.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
