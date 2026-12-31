@@ -5,7 +5,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  Cpu,
   Download,
+  Film,
+  Globe,
   History,
   Home,
   Languages,
@@ -14,7 +17,9 @@ import {
   PlaySquare,
   Route,
   Settings,
+  Shield,
   Sparkles,
+  Users,
   X,
 } from 'lucide-react';
 import { NavSection } from '../types/medhixa';
@@ -26,12 +31,17 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  isAdmin?: boolean;
 }
 
 const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'explore', label: 'Explore Concepts', icon: Compass },
   { id: 'workspace', label: 'AI Learning', icon: Sparkles },
+  { id: 'demos', label: 'Interactive Demos', icon: Cpu },
+  { id: 'video-studio', label: 'AI Video Studio', icon: Film },
+  { id: 'resources', label: 'Resource Discovery', icon: Globe },
+  { id: 'collaborative', label: 'Collaborative Learning', icon: Users },
   { id: 'youtube', label: 'YouTube Learning', icon: PlaySquare },
   { id: 'doubt', label: 'Doubt Assistant', icon: MessageSquare },
   { id: 'translator', label: 'Terminology Translator', icon: Languages },
@@ -51,10 +61,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
   mobileOpen,
   onCloseMobile,
+  isAdmin = false,
 }) => {
+  const items = isAdmin
+    ? [...NAV_ITEMS, { id: 'admin' as NavSection, label: 'Admin Dashboard', icon: Shield }]
+    : NAV_ITEMS;
   const renderNavList = (isMobile: boolean) => (
     <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Primary Navigation">
-      {NAV_ITEMS.map((item) => {
+      {items.map((item) => {
         const Icon = item.icon;
         const isActive =
           activeNav === item.id || (activeNav === 'customize' && item.id === 'workspace');

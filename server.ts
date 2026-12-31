@@ -6,6 +6,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, Type } from '@google/genai';
+import { initDatabase } from './server/db.ts';
+import { authRouter } from './server/auth.ts';
+import { learningRouter } from './server/learning.ts';
+import { groupsRouter } from './server/groups.ts';
+import { adminRouter } from './server/admin.ts';
+import { resourcesRouter } from './server/resources.ts';
+import { videoRouter } from './server/video.ts';
+import { aiRoutes } from './server/ai-routes.ts';
+import { multilingualRouter } from './server/multilingual.ts';
 
 // Load .env and .env.local without overwriting already-injected environment variables
 dotenv.config({ path: path.resolve(process.cwd(), '.env'), quiet: true });
@@ -271,6 +280,61 @@ async function startServer() {
       return;
     }
     next(err);
+  });
+
+  initDatabase();
+
+  app.use('/api/auth', authRouter);
+  app.use('/api/learning', learningRouter);
+  app.use('/api/groups', groupsRouter);
+  app.use('/api/admin', adminRouter);
+  app.use('/api/resources', resourcesRouter);
+  app.use('/api/video', videoRouter);
+  app.use('/api/ai', aiRoutes);
+  app.use('/api/multilingual', multilingualRouter);
+
+  app.get('/api/youtube/search', async (req: Request, res: Response) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    if (!q) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Search query q is required.' });
+      return;
+    }
+    const ytKey = process.env.YOUTUBE_API_KEY?.trim();
+    if (!ytKey || ytKey === 'YOUR_YOUTUBE_API_KEY') {
+      res.status(503).json({
+        error: 'YOUTUBE_NOT_CONFIGURED',
+        message: 'YouTube Data API key (YOUTUBE_API_KEY) is not configured on the server.',
+        items: [],
+      });
+      return;
+    }
+    try {
+      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=6&q=${encodeURIComponent(q)}&key=${encodeURIComponent(ytKey)}`;
+      const ytRes = await fetch(url);
+      if (!ytRes.ok) {
+        res.status(ytRes.status).json({ error: 'YOUTUBE_API_ERROR', message: 'YouTube API request failed.', items: [] });
+        return;
+      }
+      const data = (await ytRes.json()) as {
+        items?: Array<{
+          id?: { videoId?: string };
+          snippet?: { title?: string; channelTitle?: string; description?: string; thumbnails?: { medium?: { url?: string } } };
+        }>;
+      };
+      const items = (data.items || [])
+        .filter((it) => it.id?.videoId)
+        .map((it) => ({
+          videoId: it.id!.videoId!,
+          title: it.snippet?.title || 'Untitled Video',
+          channelTitle: it.snippet?.channelTitle || 'YouTube',
+          description: it.snippet?.description || '',
+          thumbnailUrl: it.snippet?.thumbnails?.medium?.url || '',
+        }));
+      res.json({ items });
+    } catch (err) {
+      console.error('YouTube search error:', err);
+      res.status(502).json({ error: 'YOUTUBE_FETCH_FAILED', message: 'Failed to reach YouTube Data API.', items: [] });
+    }
   });
 
   app.get('/api/health', (_req: Request, res: Response) => {

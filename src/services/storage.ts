@@ -44,77 +44,10 @@ function safeWrite<T>(key: string, value: T): void {
 
 export function getInitialSeedLessons(): LessonExperience[] {
   const existing = safeRead<LessonExperience[] | null>(STORAGE_KEYS.lessons, null);
-  if (existing && Array.isArray(existing) && existing.length > 0) {
+  if (existing && Array.isArray(existing)) {
     return existing;
   }
-
-  const deadlock = buildOfflineLessonExperience({
-    topic: 'Deadlock in Operating Systems',
-    category: 'Computer Science',
-    summary: 'How circular resource locks freeze concurrent processes and how OS kernels prevent them.',
-    language: 'English',
-    terminologyLanguage: 'English',
-    genre: 'Thriller',
-    academicLevel: 'B.Tech',
-    difficulty: 'Intermediate',
-    teachingStyle: 'Step-by-step',
-    videoLength: 'Standard (3–6 min)',
-    learningGoal: 'Conceptual understanding',
-    terminologyPreference: 'Explain difficult terms only',
-    customInstructions: '',
-    prerequisites: [
-      { title: 'Processes vs Threads', difficulty: 'Beginner', whyUseful: 'Explains concurrent execution units.' },
-      { title: 'Mutex & Semaphores', difficulty: 'Intermediate', whyUseful: 'Shows exclusive resource locking.' },
-    ],
-  });
-  deadlock.saved = true;
-  deadlock.completedScenes = [1, 2, 3];
-  deadlock.quizScore = 100;
-
-  const cardiac = buildOfflineLessonExperience({
-    topic: 'The Cardiac Cycle',
-    category: 'Medical',
-    summary: 'Coordinated systole and diastole phases across one complete heartbeat.',
-    language: 'English',
-    terminologyLanguage: 'English',
-    genre: 'Documentary',
-    academicLevel: 'Medical',
-    difficulty: 'Intermediate',
-    teachingStyle: 'Visual explanation',
-    videoLength: 'Short (1–3 min)',
-    learningGoal: 'Exam preparation',
-    terminologyPreference: 'Use academic terminology',
-    customInstructions: '',
-    prerequisites: [
-      { title: 'Heart Chambers & Valves Anatomy', difficulty: 'Beginner', whyUseful: 'Clarifies blood direction.' },
-    ],
-  });
-  cardiac.saved = true;
-  cardiac.completedScenes = [1, 2];
-
-  const binarySearch = buildOfflineLessonExperience({
-    topic: 'Binary Search',
-    category: 'Computer Science',
-    summary: 'Halving a sorted array in O(log n) steps.',
-    language: 'Telugu',
-    terminologyLanguage: 'English',
-    genre: 'Real-world Storytelling',
-    academicLevel: 'Undergraduate',
-    difficulty: 'Beginner',
-    teachingStyle: 'Real-world analogy',
-    videoLength: 'Short (1–3 min)',
-    learningGoal: 'Interview preparation',
-    terminologyPreference: 'Keep English technical terms and explain them in selected language',
-    customInstructions: '',
-    prerequisites: [
-      { title: 'Arrays & Indexing', difficulty: 'Beginner', whyUseful: 'Random access by index.' },
-    ],
-  });
-  binarySearch.completedScenes = [1];
-
-  const seeded = [deadlock, cardiac, binarySearch];
-  safeWrite(STORAGE_KEYS.lessons, seeded);
-  return seeded;
+  return [];
 }
 
 export function saveLessons(lessons: LessonExperience[]): void {

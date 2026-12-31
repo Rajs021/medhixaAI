@@ -54,6 +54,11 @@ export type NavSection =
   | 'explore'
   | 'customize'
   | 'workspace'
+  | 'demos'
+  | 'video-studio'
+  | 'resources'
+  | 'collaborative'
+  | 'admin'
   | 'youtube'
   | 'doubt'
   | 'translator'
@@ -353,3 +358,89 @@ export interface PersonalNote {
   updatedAt: string;
 }
 
+
+export interface StudentUser {
+  id: string;
+  email: string;
+  name: string;
+  role: 'student' | 'admin';
+  status?: 'active' | 'suspended';
+  createdAt?: string;
+  avatarUrl?: string;
+  academicLevel: string;
+  preferredLanguage: string;
+  subjects: string[];
+  learningGoals: string;
+  dailyGoalMinutes: number;
+}
+
+export interface ConceptMasteryRecord {
+  id: string;
+  concept: string;
+  category: string;
+  mastery_score: number;
+  status: 'Strong' | 'Good' | 'Developing' | 'Needs Improvement';
+  quiz_attempts_count: number;
+  correct_answers: number;
+  total_answers: number;
+  scenes_completed: number;
+  total_scenes: number;
+  last_practiced_at: string;
+}
+
+export interface AdaptiveRecommendation {
+  concept: string;
+  category: string;
+  reason: string;
+  action: string;
+  priority: 'high' | 'medium';
+}
+
+export interface LearningDashboardData {
+  masteryRecords: ConceptMasteryRecord[];
+  recommendations: AdaptiveRecommendation[];
+  recentActivities: Array<{
+    id: string;
+    activity_type: string;
+    topic: string;
+    category: string;
+    metadata_json: string;
+    created_at: string;
+  }>;
+  quizHistory: Array<{
+    id: string;
+    concept: string;
+    category: string;
+    score: number;
+    correct_count: number;
+    total_count: number;
+    created_at: string;
+  }>;
+  totalStudyMinutes: number;
+  achievements: Array<{
+    id: string;
+    code: string;
+    title: string;
+    description: string;
+    earned_at: string;
+  }>;
+  notifications: Array<{
+    id: string;
+    title: string;
+    detail: string;
+    is_read: number;
+    created_at: string;
+  }>;
+}
+
+export interface StudyGroupSummary {
+  id: string;
+  name: string;
+  description: string;
+  subjects_json: string;
+  objectives: string;
+  invite_code: string;
+  my_role: string;
+  member_count: number;
+  created_at: string;
+}

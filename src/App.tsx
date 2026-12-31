@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { AILearningWorkspace } from './components/AILearningWorkspace';
+import { AdminDashboardView } from './components/AdminDashboardView';
+import { AuthModal } from './components/AuthModal';
+import { CollaborativeLearningView } from './components/CollaborativeLearningView';
 import { ConceptMapView } from './components/ConceptMapView';
 import { DoubtAssistantView } from './components/DoubtAssistantView';
 import { ExploreConceptsView } from './components/ExploreConceptsView';
 import { Header } from './components/Header';
 import { HomeDashboard } from './components/HomeDashboard';
+import { InteractiveDemosView } from './components/InteractiveDemosView';
+import { ResourceDiscoveryView } from './components/ResourceDiscoveryView';
+import { VideoStudioView } from './components/VideoStudioView';
 import {
   DownloadsView,
   exportLessonAsMarkdown,
@@ -56,10 +62,12 @@ import {
   NavSection,
   PersonalNote,
   SavedVisual,
+  StudentUser,
   SubjectCategory,
   TopicAnalysis,
   UserSettings,
 } from './types/medhixa';
+import { authApi } from './services/backend';
 
 export default function App() {
   const [activeNav, setActiveNav] = useState<NavSection>('home');
@@ -88,10 +96,16 @@ export default function App() {
   const [isGeneratingLesson, setIsGeneratingLesson] = useState(false);
   const [generationStage, setGenerationStage] = useState('');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [currentUser, setCurrentUser] = useState<StudentUser | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
 
   useEffect(() => {
     const unsubscribe = subscribeConnectionStatus(setApiStatus);
     checkAiHealth();
+    authApi
+      .me()
+      .then((res) => setCurrentUser(res.user))
+      .catch(() => setCurrentUser(null));
     return unsubscribe;
   }, []);
 
@@ -320,6 +334,7 @@ export default function App() {
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        isAdmin={currentUser?.role === 'admin'}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -447,7 +462,25 @@ export default function App() {
             />
           )}
 
-          {activeNav === 'youtube' && (
+        {activeNav === 'demos' && <InteractiveDemosView />}
+
+        {activeNav === 'video-studio' && <VideoStudioView onToast={showToast} />}
+
+        {activeNav === 'resources' && <ResourceDiscoveryView onToast={showToast} />}
+
+        {activeNav === 'admin' && currentUser?.role === 'admin' && (
+          <AdminDashboardView onToast={showToast} />
+        )}
+
+        {activeNav === 'collaborative' && (
+          <CollaborativeLearningView
+            currentUser={currentUser}
+            onOpenAuth={() => setAuthModalOpen(true)}
+            onToast={showToast}
+          />
+        )}
+
+        {activeNav === 'youtube' && (
             <YouTubeLearningView
               currentLesson={activeLesson}
               onGenerateAiLesson={handleSearchTopic}
@@ -538,6 +571,15 @@ export default function App() {
           )}
         </main>
       </div>
+
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthenticated={(user) => {
+          setCurrentUser(user);
+          showToast(`Welcome, ${user.name}!`);
+        }}
+      />
     </div>
   );
 }
